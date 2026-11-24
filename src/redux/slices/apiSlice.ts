@@ -14,6 +14,12 @@ import {
   TTruckSummaryResponse,
   TTruckWithSummary,
   TOwnerOperator,
+  ApplicantFileTicket,
+  ApplicantStats,
+  CompanyRecruitmentSettings,
+  InvestorsResponse,
+  InvestorTruckAssignmentPayload,
+  InvestorTrucksResponse,
 } from "@/types/globalTypes";
 import { api } from "../api/baseApi";
 import {
@@ -1282,6 +1288,62 @@ export const apiSlice = api.injectEndpoints({
       keepUnusedDataFor: 60 * 60 * 24,
     }),
 
+    // ! ========== Investor trucks ==========
+    getInvestors: builder.query<
+      InvestorsResponse,
+      { page?: number; limit?: number } | void
+    >({
+      query: (params) => {
+        const query = new URLSearchParams();
+        if (params?.page) query.set("page", String(params.page));
+        if (params?.limit) query.set("limit", String(params.limit));
+        return `/api/v1/investors${query.size ? `?${query.toString()}` : ""}`;
+      },
+      providesTags: ["Investors"],
+    }),
+
+    getAvailableInvestorTrucks: builder.query<InvestorTrucksResponse, void>({
+      query: () => `/api/v1/investors/available-trucks`,
+      providesTags: ["Investors"],
+    }),
+
+    getInvestorTrucks: builder.query<InvestorTrucksResponse, string>({
+      query: (investorId) => `/api/v1/investors/${encodeURIComponent(investorId)}/trucks`,
+      providesTags: (_result, _error, investorId) => [
+        { type: "Investors", id: investorId },
+      ],
+    }),
+
+    assignTruckToInvestor: builder.mutation<
+      unknown,
+      InvestorTruckAssignmentPayload
+    >({
+      query: (body) => ({
+        url: `/api/v1/investors/assign`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (_result, _error, { investorId }) => [
+        "Investors",
+        { type: "Investors", id: investorId },
+      ],
+    }),
+
+    unassignTruckFromInvestor: builder.mutation<
+      unknown,
+      InvestorTruckAssignmentPayload
+    >({
+      query: (body) => ({
+        url: `/api/v1/investors/unassign`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (_result, _error, { investorId }) => [
+        "Investors",
+        { type: "Investors", id: investorId },
+      ],
+    }),
+
     updateUserInfo: builder.mutation({
       query: ({ ...body }) => ({
         url: `/api/v1/userDashboard/updateMyData`,
@@ -1647,6 +1709,11 @@ export const {
   // useUpdateDeactivationCompanyMutation,
   // TODO: ----- settings  -----
   useGetUserByRoleQuery,
+  useGetInvestorsQuery,
+  useGetAvailableInvestorTrucksQuery,
+  useGetInvestorTrucksQuery,
+  useAssignTruckToInvestorMutation,
+  useUnassignTruckFromInvestorMutation,
   useGetSettingsQuery,
   useCreateSettingMutation,
   useUpdateSettingMutation,
@@ -1658,12 +1725,16 @@ export const {
   useResetPasswordMutation,
   // driver applicants
   useGetDriverApplicantsQuery,
-  useCreateDriverApplicantMutation,
   useUpdateDriverApplicantMutation,
-  useDeleteDriverApplicantMutation,
   useGetDriverApplicantsWithFilterQuery,
+  useCreateDriverApplicantMutation,
   useLazyGetDriverApplicantByIdQuery,
   useGetDriverApplicantByIdQuery,
+  useDeleteDriverApplicantMutation,
+  // company recruitment
+  // useGetApplicantFileTicketMutation,
+  // useGetCompanyRecruitmentQuery,
+  // useUpdateCompanyRecruitmentMutation,
   // TODO: ----- Owner Operators -----
   useGetOwnerOperatorsQuery,
   useCreateOwnerOperatorMutation,
