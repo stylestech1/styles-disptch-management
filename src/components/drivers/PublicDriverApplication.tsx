@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useParams } from "next/navigation";
 import { useGetCompanyRecruitmentQuery } from "@/redux/slices/apiSlice";
 import {
   Alert,
@@ -76,8 +75,7 @@ const inputSx = {
   },
 };
 
-export default function PublicDriverApplication() {
-  const { slug } = useParams<{ slug: string }>();
+export default function PublicDriverApplication({ slug }: { slug: string }) {
   const {
     data: recruitmentResponse,
     isLoading: isCheckingRecruitment,
