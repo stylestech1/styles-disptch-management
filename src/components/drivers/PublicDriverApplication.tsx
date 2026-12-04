@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { useParams } from "next/navigation";
 import { useGetCompanyRecruitmentQuery } from "@/redux/slices/apiSlice";
 import {
   Alert,
@@ -75,7 +76,8 @@ const inputSx = {
   },
 };
 
-export default function PublicDriverApplication({ slug }: { slug: string }) {
+export default function PublicDriverApplication() {
+  const { slug } = useParams<{ slug: string }>();
   const {
     data: recruitmentResponse,
     isLoading: isCheckingRecruitment,
@@ -191,8 +193,8 @@ export default function PublicDriverApplication({ slug }: { slug: string }) {
         if (firstStepFields.some((field) => mappedErrors[field])) setStep(1);
         setFormError(
           result.message ||
-            Object.values(mappedErrors).join(" ") ||
-            "We could not submit your application. Please review the form and try again.",
+          Object.values(mappedErrors).join(" ") ||
+          "We could not submit your application. Please review the form and try again.",
         );
         return;
       }
@@ -307,10 +309,10 @@ export default function PublicDriverApplication({ slug }: { slug: string }) {
                     ...progressCircleSx,
                     ...(step === 1
                       ? {
-                          bgcolor: "#2861aa",
-                          borderColor: "#2861aa",
-                          color: "#fff",
-                        }
+                        bgcolor: "#2861aa",
+                        borderColor: "#2861aa",
+                        color: "#fff",
+                      }
                       : {}),
                   }}
                   aria-label={step === 1 ? "Step 2" : "Current step, 2"}
